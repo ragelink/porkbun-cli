@@ -1,6 +1,5 @@
 import click
 from rich.console import Console
-from pathlib import Path
 from typing import Optional
 
 from porkbun.commands.domains import domains
@@ -53,3 +52,9 @@ cli.add_command(batch)
 
 if __name__ == '__main__':
     cli()
+
+
+# Console-script entry point. setup.py declares `porkbun=porkbun.cli:main`,
+# so the click group needs this alias or the installed command fails with
+# "cannot import name 'main'".
+main = cli
