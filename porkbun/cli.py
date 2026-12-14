@@ -50,11 +50,11 @@ cli.add_command(email)
 cli.add_command(workflow)
 cli.add_command(batch)
 
-if __name__ == '__main__':
-    cli()
-
-
 # Console-script entry point. setup.py declares `porkbun=porkbun.cli:main`,
 # so the click group needs this alias or the installed command fails with
 # "cannot import name 'main'".
 main = cli
+
+
+if __name__ == '__main__':
+    main()
