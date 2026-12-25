@@ -81,6 +81,24 @@ def export_results(results: List[dict], format: str, output: str) -> None:
                     'error': result['error']
                 })
 
+def parse_price(value) -> Optional[float]:
+    """Parse a price returned by the API into a float.
+
+    Porkbun formats four-figure prices with a thousands separator
+    (for example ``"2,060.25"``), which built-in ``float()`` rejects.
+    Returns ``None`` when the value is not a number.
+    """
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        try:
+            return float(value.replace(',', '').replace('$', '').strip())
+        except ValueError:
+            return None
+    return None
+
 def get_tld_pricing() -> Dict:
     """Get pricing for all TLDs."""
     try:
@@ -146,10 +164,9 @@ def print_check_summary(results: List[dict], tld_pricing: Optional[Dict] = None)
                 status = "[green]Available[/]"
                 price = f"${result['price']}"
                 available_count += 1
-                try:
-                    total_cost += float(result['price'])
-                except (TypeError, ValueError):
-                    pass
+                parsed_price = parse_price(result['price'])
+                if parsed_price is not None:
+                    total_cost += parsed_price
             else:
                 status = "[red]Taken[/]"
         else:
@@ -216,7 +233,11 @@ def compare_tld_prices(base_domain: str, tld_pricing: Dict) -> List[Dict]:
                 'renewal': pricing.get('renewal', 'N/A')
             })
     
-    return sorted(comparisons, key=lambda x: float(x['price']) if isinstance(x['price'], (int, float, str)) else float('inf'))
+    def sort_key(comparison):
+        price = parse_price(comparison['price'])
+        return price if price is not None else float('inf')
+
+    return sorted(comparisons, key=sort_key)
 
 def print_price_comparison(comparisons: List[Dict]) -> None:
     """Print price comparison table."""
